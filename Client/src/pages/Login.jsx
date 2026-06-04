@@ -10,8 +10,9 @@ import { auth, provider } from '../utils/firebase';
 import axios from 'axios';
 import { ServerUrl } from '../App';
 import { useNavigate } from 'react-router-dom';
+import toast from 'react-hot-toast';
 
-const Login = () => {
+const Login = ({setUser}) => {
     
         const navigate=useNavigate();
     
@@ -47,9 +48,11 @@ const Login = () => {
                  
                 const {displayName,email}=result.user;
                  const res=await axios.post(ServerUrl+"/api/auth/google",{name:displayName,email},{withCredentials:true});
-                   console.log(res.data);
+                   setUser(res.data);
+                   toast.success("Login Succ..")
                    navigate("/");
             }catch(error){
+                  toast.error("Login failed..");
                 console.log(error);
             }
          }

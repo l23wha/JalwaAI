@@ -1,8 +1,13 @@
 import React ,{useState,useEffect} from 'react'
-import {Route, Routes} from 'react-router-dom';
+import {Navigate, Route, Routes} from 'react-router-dom';
 import Home  from './pages/Home';
 import Login from './pages/Login';
 import axios from 'axios';
+import Navbar from './Components/Navbar';
+import Builder from './pages/Builder';
+import Billing from './pages/Billing';
+import ProtectedRoute from './Components/ProtectedRoute';
+import {Toaster} from  "react-hot-toast"
 
  export const ServerUrl="http://localhost:8000";
 const App = () => {
@@ -33,9 +38,24 @@ const App = () => {
        
   return (
     <>
+      <Toaster position='top-right'  />
       <Routes>
-          <Route path='/'  element={<Home/>}/>
-          <Route path='/login' element={<Login/>} />
+          
+          <Route path='/login' element={<Login setUser={setUser}/>} />
+
+          <Route path='/*' element={<ProtectedRoute user={user} loading={loading}>
+                <Navbar user={user} setUser={setUser}/>
+               <Routes>
+                  <Route path='/'  element={<Home user={user}/>}/>
+                  <Route  path='/builder' element={<Builder user={user} setUser={setUser}/>}/>
+                   <Route  path='/billing' element={<Billing user={user}/>}/>
+                   <Route path='*' element={<Navigate to="/" replace/>}/>
+               </Routes>
+
+
+          </ProtectedRoute>} />
+
+          
       </Routes>
     
     </>

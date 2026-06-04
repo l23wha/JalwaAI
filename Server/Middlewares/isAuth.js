@@ -17,7 +17,7 @@
                 req.userId=verifyToken.userId;
                     next();
         }catch(error){
-               return res.status(401).json({message:`isAuth error ${error.message}`});
+               return res.status(401).json({message:`Invalid token ${error.message}`});
         }
    
 
