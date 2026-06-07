@@ -46,14 +46,14 @@ const userSchema=new mongoose.Schema({
 
         },
         tone:{
-            type:String,
-            enum:[
-                "friendly",
-                "proffesional",
-                "sales",
-            ],
-            default:"friendly"
-        },
+   type:String,
+   enum:[
+      "friendly",
+      "professional",
+      "sales",
+   ],
+   default:"friendly"
+},
         theme:{
              type:String,
              enum:[
@@ -110,11 +110,10 @@ const userSchema=new mongoose.Schema({
              default:null,
          },
 
-         isSetUpComplete:{
-             type:Boolean,
-             default:false,
-
-         }
+        isSetupComplete:{
+   type:Boolean,
+   default:false,
+}
 
 
 

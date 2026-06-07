@@ -39,7 +39,7 @@ export const saveAssistant=async (req,res)=>{
             return res.status(404).json({message:"Failed to get current"});
          }
 
-         user.assistantName=assistantname;
+         user.assistantName=assistantName;
          user.businessName=businessname;
          user.businessType=businessType;
           user.businessDescription=businessDescription
