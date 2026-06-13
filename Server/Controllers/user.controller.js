@@ -55,7 +55,7 @@ export const saveAssistant=async (req,res)=>{
            user.geminiStatus="active";
             user.pages=pages||[];
 
-            user.isSetUpComplete=true;
+            user.isSetupComplete=true;
 
             await user.save();
 

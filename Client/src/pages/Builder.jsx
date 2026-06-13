@@ -1,8 +1,9 @@
 import React, { useState } from 'react';
-import { FiPlus, FiTrash2 } from "react-icons/fi";
+import { FiCopy, FiPlus, FiTrash2 } from "react-icons/fi";
 import { ServerUrl } from '../App';
 import toast from 'react-hot-toast';
 import axios from 'axios';
+import { CLIENT_URL } from '../App';
 
 const THEMES = [
   "light",
@@ -93,6 +94,8 @@ const Builder = ({ user, setUser }) => {
         }
       );
 
+       console.log(res.data.user);
+
       setUser(res.data.user);
 
       setEditAssistant(false);
@@ -113,6 +116,28 @@ const Builder = ({ user, setUser }) => {
     }
   };
 
+
+      const remainingMessage=Math.max(
+          0,
+          (user?.requestLimit||0)-
+          (user?.totalMessage||0)
+      );
+
+        const remainingDays=
+        user?.proExpiresAt?Math.max(
+          0,
+          Math.ceil(
+            (
+              new Date(
+                user.proExpiresAt
+              )- new Date()
+            ) /
+            (1000*60*60*24)
+          )
+        ):0;
+
+
+        const embedCode=`<script src="${CLIENT_URL}/assistant.js" data-user-id="${user?._id}"></script>`
   return (
     <div className='min-h-screen bg-[#f7f8fc] px-4 py-8'>
 
@@ -137,7 +162,63 @@ const Builder = ({ user, setUser }) => {
                  <p className='text-gray-500 mt-3 leading-7'>Your assistant is ready
                    to use on your website
                  </p>
+
+                  <div className='grid grid-cols-1 sm:grid-cols-3 gap-4 mt-6'> 
+                      
+                       <div className='rounded-2xl border border-gray-100 bg-[#f8fafc] p-4'>
+                             <p className='text-sm text-gray-400'>Current Plan</p>
+                             <h2 className='text-xl font-bold text-[#081028] mt-1 capitalize'>{user?.plan}</h2>
+                       </div>
+                         <div className='rounded-2xl border border-gray-100 bg-[#f8fafc] p-4'>
+                             <p className='text-sm text-gray-400'>Gemini Status</p>
+                             <h2 className={`text-xl font-bold mt-1 capitalize ${user?.geminiStatus==="active"?"text-emerald-600":user?.geminiStatus==="invalid"?"text-red-500":"text-amber-500"}`}>{user?.geminiStatus}</h2>
+                       </div>
+                         <div className='rounded-2xl border border-gray-100 bg-[#f8fafc] p-4'>
+                             <p className='text-sm text-gray-400'>{user?.plan==="free"?"Message left":"Plan expiry"}</p>
+                             <h2 className='text-xl font-bold text-[#081028] mt-1 capitalize'>{user?.plan==='free'?remainingMessage:`${remainingDays} Days`}</h2>
+                       </div>
+                  </div>
+
+                   <div className='mt-7'>
+                      <div className='mt-4 rounded-2xl bg-amber-50 border border-amber-200 p-4'>
+                            <p className='text-sm font-semibold text-amber-900'>Where to paste this script?</p>
+                            <p className='text-sm text-amber-700 mt-2 leading-6'>
+                                 Paste this script before the closing
+                                 {" "}
+                                 <span className='font-semibold'>
+                                      {"</body>"}
+
+                                 </span>
+                                 tag of your website HTML file
+                                 <br/>
+                                 <br/>
+                                 Example:
+                            </p>
+
+                             <pre className='mt-3 bg-[#0b1020] text-emerald-400 rounded-2xl p-3 text-xs font-mono overflow-x-auto'>
+                                { `<body>
+                                Your website Content 
+                                src="${CLIENT_URL}/assistant.js" data-user-id="${user?._id}"></script></body>`
+                                   
+                                }
+                             </pre>
+                          </div>
+
+                          <p className='text-sm font-medium text-[081028] mb-3'>Embed Code</p>
+                   </div>
+
+                   <div className='relative'>
+                       <textarea readOnly value={embedCode} className='w-full h-20 bg-[#0b1020] text-emerald-400 rounded-2xl p-4 text-sm font-mono resize-none outline-none'></textarea>
+                       <button onClick={()=>{
+                         navigator.clipboard.writeText(embedCode)
+                          toast.success("copied")
+                       }} className='absolute top-4 right-4 w-10 h-10 rounded-xl bg-white flex items-center justify-center cursor-pointer'><FiCopy/></button>
+                   </div>
+
+                         <button onClick={()=>setEditAssistant(true)} className='mt-6 h-12 px-6 rounded-2xl bg-gradient-to-r from-purple-500 to-emerald-500 text-white font-medium cursor-pointer transition-transform hover:scale-[1.02]'>Edit Assistant</button>
             </div>
+
+             
         )}
 
         {editAssistant && (
@@ -389,7 +470,7 @@ const Builder = ({ user, setUser }) => {
             <button
               onClick={saveAssistant}
               disabled={loading}
-              className='w-full h-14 rounded-2xl bg-gradient-to-r from-purple-500 to-emerald-500 text-white font-semibold disabled:opacity-50'
+              className='w-full h-14 rounded-2xl bg-gradient-to-r from-purple-500 to-emerald-500 text-white font-semibold disabled:opacity-50 cursor-pointer'
             >
               {
                 loading
