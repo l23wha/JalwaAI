@@ -22,6 +22,33 @@
        document.head.appendChild(link);
 
 
+       //create popup
+
+       const popup=document.createElement("div");
+
+       popup.className=`Jalwa-pupup theme-${theme}`
+
+       popup.innerHTML=`
+          <div class="Jalwa-overlay"></div>
+          <div class="Jalwa-content">
+          
+             <div class="Jalwa-top">
+              
+             
+                <div class="Jalwa-orb-glow">
+                  <div class="Jalwa-orb">
+                  
+                  
+                  </div>
+                </div>
+
+             </div>
+          
+          </div>
+       
+       `;
+
+
 
 
 })();
